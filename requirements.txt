@@ -1,0 +1,5 @@
+torch>=2.6
+onnx>=1.17
+numpy>=1.26
+soundfile>=0.12
+scipy>=1.11
