@@ -65,6 +65,34 @@ python scripts/train.py `
 - 目标是个人专属声纹时，不要直接把含混响、背景噪声或多人交谈的语料作为主训练集；它们更适合作为少量鲁棒性补充。
 - 数据集许可不等于可任意再分发，商用或公开权重前请逐个核对官方许可与署名要求。
 
+## 建议的基座模型
+
+本项目实际采用的基座是 **`CausalPDCCRN`（pDCCRN 的因果 STFT 版本）**，定义在 `src/tse/models_candidates.py`。后续训练链路是：
+
+```text
+CausalPDCCRN
+  -> Solo / VoiceSolo（固定说话人检测器）
+  -> VoiceMask（因果复数时频掩码）
+  -> VoiceMaskPlus / VoiceMaskLong（独立 guard、较长 lookahead）
+```
+
+仓库内当前 checkpoint 对应的最终结构：
+
+- `burst_best.pt`：`voice_mask_long`，对应 `Stream TSE Burst`。
+- `channel_best.pt`：`voice_mask_plus`，对应 `Stream TSE Channel`。
+
+可作为替代或继续实验的基座：
+
+| 基座 | 特点 | 建议 |
+|---|---|---|
+| **CausalPDCCRN** | 复数卷积循环网络，因果、流式友好，CPU 成本可控 | **本项目采用的基座**，优先沿用；参考 DCCRN（[arXiv:2008.06010](https://arxiv.org/abs/2008.06010)）和 pDCCRN（[arXiv:2110.09625](https://arxiv.org/abs/2110.09625)） |
+| CausalGTCRN | 轻量 ERB 子带网络，CPU 推理成本较低 | 适合追求更低延迟/更低算力的场景，需要重新训练和验证旁人误放 |
+| CausalBSRNN | 频带拆分 RNN，频域建模能力较强 | 适合作为更强的离线/高算力对照，实时延迟和 CPU 占用需重新评估 |
+| CausalPDCAttUNet | 注意力 U-Net 结构，模型容量较大 | 更适合作为效果上界实验，200 ms 内实时 CPU 部署需谨慎验证 |
+| VoiceMaskLong | 本项目的因果掩码与 100 ms lookahead 精调结构 | 不是外部通用基座，适合作为固定说话人 TSE 的最终精调头 |
+
+选型建议：优先保持 `CausalPDCCRN -> VoiceSolo -> VoiceMaskLong/VoiceMaskPlus` 这条已验证链路；如果目标是进一步降低 CPU 占用，再尝试 `CausalGTCRN`。基座本身不会自动带来 30 dB 抑制，固定说话人数据、旁人单独出现的负样本、guard 分类器和最终阈值标定同样关键。
+
 ## 导出与构建 VST3
 
 构建依赖：
