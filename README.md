@@ -41,6 +41,30 @@ python scripts/train.py `
 
 训练脚本是最小可复现参考实现，不包含发布者私有的数据清洗、分阶段微调和筛选细节。
 
+## 建议的公开训练数据
+
+优先选择**多说话人、干净干声、许可清晰**的语料，再自行混合目标与干扰说话人。以下链接和许可信息请以数据发布页的最新说明为准：
+
+| 数据 | 语言/用途 | 建议用法 | 许可与链接 |
+|---|---|---|---|
+| AISHELL-1 | 中文多说话人 | 中文目标说话人与干扰池 | Apache-2.0，[OpenSLR 33](https://www.openslr.org/33/) |
+| AISHELL-3 | 中文多说话人 | 中文目标说话人与干扰池，适合更丰富的说话人覆盖 | Apache-2.0，[OpenSLR 93](https://www.openslr.org/93/) |
+| THCHS-30 | 中文多说话人 | 中文补充训练/验证集 | Apache-2.0，[OpenSLR 18](https://www.openslr.org/18/) |
+| LibriSpeech | 英文多说话人 | 英文目标与干扰池，规模大、便于按说话人切分 | CC BY 4.0，[OpenSLR 12](https://www.openslr.org/12/) |
+| LibriTTS | 英文多说话人 | 比 LibriSpeech 更干净的朗读干声，适合作为主训练集 | CC BY 4.0，[OpenSLR 60](https://www.openslr.org/60/) |
+| Hi-Fi TTS | 英文多说话人 | 高质量干声，适合目标声纹与保真度训练 | CC BY 4.0，[OpenSLR 109](https://www.openslr.org/109/) |
+| VCTK | 英文多说话人 | 多口音补充说话人池 | 以官方页面为准，[Edinburgh DataShare](https://datashare.ed.ac.uk/handle/10283/3443) |
+| LibriMix | 英文混合基准 | 快速验证分离流程与基线指标；训练时优先使用 clean 子集 | MIT 代码/派生数据，需同时遵守 LibriSpeech 与 WHAM! 条款，[GitHub](https://github.com/JorisCos/LibriMix) |
+| MUSAN | 噪声/音乐/语音 | 可选的低电平背景噪声正则；本插件主要关注说话人分离 | CC BY 4.0，[OpenSLR 17](https://www.openslr.org/17/) |
+
+建议的数据组织方式：
+
+- 同一说话人的所有语句只出现在 train、val、test 其中一个集合，避免说话人或句子泄漏。
+- 目标说话人建议先准备 10–30 分钟干净干声；干扰说话人建议至少 50–100 人，并覆盖不同音高、语速和口音。
+- 统一转为 16 kHz 单声道；训练时随机混合 `target-only`、`interferer-only`、重叠说话、轮流说话/打断四类场景。
+- 目标是个人专属声纹时，不要直接把含混响、背景噪声或多人交谈的语料作为主训练集；它们更适合作为少量鲁棒性补充。
+- 数据集许可不等于可任意再分发，商用或公开权重前请逐个核对官方许可与署名要求。
+
 ## 导出与构建 VST3
 
 构建依赖：
