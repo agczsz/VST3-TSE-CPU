@@ -164,7 +164,7 @@ C:\Program Files\Common Files\VST3\
 - 项目代码：MIT，见 `LICENSE`。
 - VST3 C API：见 `vst3/vendor/vst3_c_api/LICENSE.txt`。
 - ONNX Runtime：见 `third_party/onnxruntime/LICENSE` 与 `ThirdPartyNotices.txt`。
-感谢LINUX.DO社区与NODESEEK社区的支持
+感谢LINUX.DO社区 https://linux.do 与NODESEEK社区 https://nodeseek.com 的支持
 
 
 请勿将个人录音、声纹权重、训练数据或云端会话信息提交到公开仓库。
