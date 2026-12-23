@@ -65,6 +65,28 @@ python scripts/train.py `
 - 目标是个人专属声纹时，不要直接把含混响、背景噪声或多人交谈的语料作为主训练集；它们更适合作为少量鲁棒性补充。
 - 数据集许可不等于可任意再分发，商用或公开权重前请逐个核对官方许可与署名要求。
 
+## 数据清洗脚本
+
+`scripts/clean_data.py` 是一个脱敏后的公开参考实现，适合先清洗 AISHELL、LibriTTS 等公开语料，再交给 `scripts/train.py`。它不会下载数据，也不会修改原始文件，主要做：
+
+- 统一转为 16 kHz 单声道，支持 WAV/FLAC 以及可选的 FFmpeg 解码。
+- 去除 DC 偏移，保留自然音量差异，不强制做响度归一化。
+- 能量 VAD 去除静音，按 `--max-seconds` 切分长录音。
+- 过滤过短、过低电平、削波和重复片段。
+- 按输入目录的第一层作为说话人分组，输出 `manifest.json` 与 `summary.json`。
+
+示例：
+
+```powershell
+python scripts/clean_data.py `
+  --input data/raw `
+  --output data/clean `
+  --min-seconds 0.8 `
+  --max-seconds 10
+```
+
+MP3/M4A/AAC 输入需要系统 PATH 中有 `ffmpeg`，或通过 `--ffmpeg` 指定可执行文件。数据划分仍应遵守“同一说话人只进入一个 split”的原则，可在清洗后的 manifest 基础上按 `speaker` 分组划分 train/val/test。
+
 ## 建议的基座模型
 
 本项目实际采用的基座是 **`CausalPDCCRN`（pDCCRN 的因果 STFT 版本）**，定义在 `src/tse/models_candidates.py`。后续训练链路是：
